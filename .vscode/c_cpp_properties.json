@@ -1,0 +1,27 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "Linux",
+      "compilerPath": "/usr/bin/g++",
+      "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+      "cppStandard": "c++17",
+      "cStandard": "c11",
+      "includePath": [
+        "${workspaceFolder}/src",
+        "${workspaceFolder}/app",
+        "${workspaceFolder}/tests",
+        "/usr/include/eigen3"
+      ],
+      "browse": {
+        "path": [
+          "${workspaceFolder}/src",
+          "${workspaceFolder}/app"
+        ],
+        "limitSymbolsToIncludedHeaders": true,
+        "limitSymbolCount": 5000
+      },
+      "configurationProvider": "ms-vscode.cmake-tools"
+    }
+  ]
+}
