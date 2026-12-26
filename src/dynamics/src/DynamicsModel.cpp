@@ -1,16 +1,19 @@
 #include "../include/sim/dynamics/DynamicsModel.hpp"
+#include "../../math/include/sim/math/Quaternion.hpp"
 #include "../include/sim/dynamics/ActuatorCommands.hpp"
 #include "../include/sim/dynamics/Aerodynamics.hpp"
+#include "../include/sim/dynamics/DynamicsState.hpp"
 #include "../include/sim/dynamics/MotorModel.hpp"
 
 #include <Eigen/Dense>
 
-#include <Eigen/src/Geometry/Quaternion.h>
 #include <boost/numeric/odeint/stepper/runge_kutta4.hpp>
 #include <cmath>
 #include <utility>
 
 using namespace std;
+using namespace sim::dynamics;
+using namespace sim::math;
 
 namespace sim::dynamics {
 
@@ -75,7 +78,7 @@ DynamicsState unpack(const StateVec &x) {
   DynamicsState s;
   s.position_ned = x.segment<3>(0);
   s.velocity_ned = x.segment<3>(3);
-  s.attitude = Quaterniond(x(6), x(7), x(8), x(9));
+  s.attitude = sim::math::Quaternion(x(6), x(7), x(8), x(9));
   s.attitude.normalize();
   s.omega_body = x.segment<3>(10);
   return s;

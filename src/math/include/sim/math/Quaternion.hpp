@@ -2,7 +2,15 @@
 
 #include "Vec3.hpp"
 
+
 namespace sim::math {
+struct EulerAngles {
+  double roll;
+  double pitch;
+  double yaw;
+};
+
+double wrap_to_pi(double angle);
 
 class Quaternion {
 public:
@@ -10,7 +18,13 @@ public:
   Quaternion(double w, double x, double y, double z);
 
   static Quaternion from_euler(double roll, double pitch, double yaw);
-  Vec3 rotate(const Vec3& vector) const;
+  double w() const;
+  double x() const;
+  double y() const;
+  double z() const;
+  void normalize();
+  EulerAngles to_euler() const;
+  Vec3 rotate(const Vec3 &vector) const;
 
 private:
   double w_;
@@ -19,4 +33,4 @@ private:
   double z_;
 };
 
-}  // namespace sim::math
+} // namespace sim::math

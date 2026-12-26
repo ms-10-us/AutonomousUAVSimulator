@@ -15,5 +15,5 @@ target_link_libraries(sim_dynamics
             Boost::boost          # header-only Odeint
 )
 
-target_compile_features(sim_dynamics PUBLIC cxx_std_17)
+target_compile_features(sim_dynamics PUBLIC cxx_std_20)
 sim_apply_warnings(sim_dynamics)

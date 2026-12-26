@@ -1,45 +1,74 @@
-#include "sim/math/Quaternion.hpp"
-
 #include <cmath>
+#include <numbers>
 
-namespace sim::math {
+#include "../include/sim/math/Quaternion.hpp"
+#include <algorithm>
 
-Quaternion::Quaternion() : Quaternion(1.0, 0.0, 0.0, 0.0) {}
+using namespace std;
+using namespace sim::math;
+
+Quaternion::Quaternion() : w_(1.0), x_(0.0), y_(0.0), z_(0.0) {}
 
 Quaternion::Quaternion(double w, double x, double y, double z)
     : w_(w), x_(x), y_(y), z_(z) {}
 
-Quaternion Quaternion::from_euler(double roll, double pitch, double yaw) {
-  const double cr = std::cos(roll * 0.5);
-  const double sr = std::sin(roll * 0.5);
-  const double cp = std::cos(pitch * 0.5);
-  const double sp = std::sin(pitch * 0.5);
-  const double cy = std::cos(yaw * 0.5);
-  const double sy = std::sin(yaw * 0.5);
-
-  return Quaternion(
-      cr * cp * cy + sr * sp * sy,
-      sr * cp * cy - cr * sp * sy,
-      cr * sp * cy + sr * cp * sy,
-      cr * cp * sy - sr * sp * cy);
+double sim::math::wrap_to_pi(double angle) {
+  constexpr double pi = numbers::pi;
+  constexpr double two_pi = 2.0 * pi;
+  angle = fmod(angle + pi, two_pi);
+  if (angle < 0.0) {
+    angle += two_pi;
+  }
+  return angle - pi;
 }
 
-Vec3 Quaternion::rotate(const Vec3& vector) const {
-  const double inverse_norm =
-      1.0 / std::sqrt(w_ * w_ + x_ * x_ + y_ * y_ + z_ * z_);
-  const double w = w_ * inverse_norm;
-  const double x = x_ * inverse_norm;
-  const double y = y_ * inverse_norm;
-  const double z = z_ * inverse_norm;
+double Quaternion::w() const { return w_; }
 
-  const double tx = 2.0 * (y * vector.z() - z * vector.y());
-  const double ty = 2.0 * (z * vector.x() - x * vector.z());
-  const double tz = 2.0 * (x * vector.y() - y * vector.x());
+double Quaternion::x() const { return x_; }
 
-  return Vec3(
-      vector.x() + w * tx + y * tz - z * ty,
-      vector.y() + w * ty + z * tx - x * tz,
-      vector.z() + w * tz + x * ty - y * tx);
+double Quaternion::y() const { return y_; }
+
+double Quaternion::z() const { return z_; }
+
+void Quaternion::normalize() {
+  const double norm = sqrt(w_ * w_ + x_ * x_ + y_ * y_ + z_ * z_);
+  if (norm <= 0.0) {
+    w_ = 1.0;
+    x_ = 0.0;
+    y_ = 0.0;
+    z_ = 0.0;
+    return;
+  }
+
+  w_ /= norm;
+  x_ /= norm;
+  y_ /= norm;
+  z_ /= norm;
 }
 
-}  // namespace sim::math
+EulerAngles Quaternion::to_euler() const {
+  const double norm = sqrt(w_ * w_ + x_ * x_ + y_ * y_ + z_ * z_);
+  if (norm <= 0.0) {
+    return {0.0, 0.0, 0.0};
+  }
+
+  const double w = w_ / norm;
+  const double x = x_ / norm;
+  const double y = y_ / norm;
+  const double z = z_ / norm;
+
+  EulerAngles angles{};
+
+  const double sinr_cosp = 2.0 * (w * x + y * z);
+  const double cosr_cosp = 1.0 - 2.0 * (x * x + y * y);
+  angles.roll = atan2(sinr_cosp, cosr_cosp);
+
+  const double sinp = 2.0 * (w * y - z * x);
+  angles.pitch = asin(clamp(sinp, -1.0, 1.0));
+
+  const double siny_cosp = 2.0 * (w * z + x * y);
+  const double cosy_cosp = 1.0 - 2.0 * (y * y + z * z);
+  angles.yaw = atan2(siny_cosp, cosy_cosp);
+
+  return angles;
+}

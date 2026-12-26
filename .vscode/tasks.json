@@ -1,73 +1,73 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "CMake: Configure",
-      "type": "shell",
-      "command": "cmake",
-      "args": [
-        "-S",
-        "${workspaceFolder}",
-        "-B",
-        "${workspaceFolder}/build",
-        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
-        "-DSIM_BUILD_APP=ON",
-        "-DSIM_BUILD_TESTS=OFF",
-        "-DSIM_WERROR=OFF",
-        "-DCMAKE_BUILD_TYPE=Debug"
-      ],
-      "group": "build",
-      "problemMatcher": []
-    },
-    {
-      "label": "CMake: Build",
-      "type": "shell",
-      "command": "cmake",
-      "args": [
-        "--build",
-        "${workspaceFolder}/build",
-        "--parallel"
-      ],
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "problemMatcher": "$gcc",
-      "dependsOn": "CMake: Configure"
-    },
-    {
-      "label": "CMake: Clean",
-      "type": "shell",
-      "command": "cmake",
-      "args": [
-        "--build",
-        "${workspaceFolder}/build",
-        "--target",
-        "clean"
-      ],
-      "problemMatcher": []
-    },
-    {
-      "label": "CMake: Run sim_app",
-      "type": "shell",
-      "command": "${workspaceFolder}/build/app/sim_app",
-      "dependsOn": "CMake: Build",
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "CMake: Run Tests",
-      "type": "shell",
-      "command": "ctest",
-      "args": [
-        "--test-dir",
-        "${workspaceFolder}/build",
-        "--output-on-failure"
-      ],
-      "dependsOn": "CMake: Build",
-      "problemMatcher": []
-    }
-  ]
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "CMake: Configure",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-S",
+                "${workspaceFolder}",
+                "-B",
+                "${workspaceFolder}/build",
+                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+                "-DSIM_BUILD_APP=ON",
+                "-DSIM_BUILD_TESTS=OFF",
+                "-DSIM_WERROR=OFF",
+                "-DCMAKE_BUILD_TYPE=Debug"
+            ],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake: Build",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--parallel"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": "$gcc",
+            "dependsOn": "CMake: Configure"
+        },
+        {
+            "label": "CMake: Clean",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--target",
+                "clean"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake: Run sim_app",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/app/sim_app",
+            "dependsOn": "CMake: Build",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake: Run Tests",
+            "type": "shell",
+            "command": "ctest",
+            "args": [
+                "--test-dir",
+                "${workspaceFolder}/build",
+                "--output-on-failure"
+            ],
+            "dependsOn": "CMake: Build",
+            "problemMatcher": []
+        }
+    ]
 }
