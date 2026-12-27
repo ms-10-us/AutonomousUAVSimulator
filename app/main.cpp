@@ -10,11 +10,28 @@
 #include "../src/dynamics/include/sim/dynamics/DynamicsModel.hpp"
 #include "../src/dynamics/include/sim/dynamics/DynamicsState.hpp"
 #include "../src/dynamics/include/sim/dynamics/VehicleParams.hpp"
+#include "sim/control/PositionController.hpp"
 
 using namespace sim::dynamics;
 using namespace sim::control;
 using namespace Eigen;
 using namespace std;
+
+sim::math::EulerAngles to_euler(const Quaterniond &q) {
+  const double w = q.w();
+  const double x = q.x();
+  const double y = q.y();
+  const double z = q.z();
+
+  sim::math::EulerAngles angles{};
+  angles.roll =
+      std::atan2(2.0 * (w * x + y * z), 1.0 - 2.0 * (x * x + y * y));
+  angles.pitch =
+      std::asin(std::clamp(2.0 * (w * y - z * x), -1.0, 1.0));
+  angles.yaw =
+      std::atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z));
+  return angles;
+}
 
 VehicleParams demo_params() {
   VehicleParams params;
@@ -107,7 +124,7 @@ int main() {
     AttitudeOutput out = controller.update(acmd, state, dt);
     state = model.step(state, out.commands, dt);
 
-    const EulerAngles angles = state.attitude.to_euler();
+    const EulerAngles angles = to_euler(state.attitude);
     const Vector3d &w = state.omega_body;
 
     if (i % 20 == 0) { // print every 0.1 s
@@ -117,7 +134,7 @@ int main() {
            << setw(8) << w.y() << " " << setw(8) << w.z() << "\n";
     }
 
-    const EulerAngles final_angles = state.attitude.to_euler();
+    const EulerAngles final_angles = to_euler(state.attitude);
     cout << "\nFinal attitude error (deg):\n";
     cout << "  roll : " << (final_angles.roll - roll_cmd) * 180.0 / M_PI
          << "\n";
@@ -127,6 +144,68 @@ int main() {
     cout << "Final body rates (rad/s): " << state.omega_body.x() << ", "
          << state.omega_body.y() << ", " << state.omega_body.z() << "\n";
   }
+
+  PositionController position_controller(params);
+  AttitudeController attitude_controller(params);
+
+  position_controller.set_position_gains(1.0, 0.0, 0.0);
+  position_controller.set_velocity_gains(3.0, 0.0, 0.0);
+  position_controller.set_altitude_gains(2.0, 0.1, 0.0);
+  position_controller.set_max_tilt(0.4);
+
+  attitude_controller.set_gains(5.0, 0.0, 0.0,  // roll angle
+                                5.0, 0.0, 0.0,  // pitch angle
+                                3.0, 0.0, 0.0,  // yaw angle
+                                0.15, 0.0, 0.0, // roll rate
+                                0.15, 0.0, 0.0, // pitch rate
+                                0.08, 0.0, 0.0  // yaw rate)
+  );
+
+  PositionCommand pcmd;
+  pcmd.x_cmd = 0.0;
+  pcmd.y_cmd = 0.0;
+  pcmd.z_cmd = -5.0;
+  pcmd.Vx_cmd = 0.0;
+  pcmd.Vy_cmd = 0.0;
+  pcmd.Vz_cmd = 0.0;
+  pcmd.yaw_cmd = 0.0;
+
+  DynamicsState stateDemo = DynamicsState::rest_at(Vector3d(0.0, 0.0, 0.0));
+
+  cout << "=== Phase 3 position/altitude step-response demo ===\n";
+  cout << fixed << setprecision(4);
+  cout << "t(s)   x(m)   y(m)   z(m)   | vx vy vz | roll pitch yaw\n";
+
+  for (int i = 0; i < steps; ++i) {
+    const double t = i * dt;
+
+    // Outer position controller -> attitude command + thrust.
+    PositionOutput pout = position_controller.update(pcmd, stateDemo, dt);
+
+    // Inner attitude controller -> motor speeds.
+    AttitudeOutput aout =
+        attitude_controller.update(pout.attitude_cmd, stateDemo, dt);
+
+    stateDemo = model.step(stateDemo, aout.commands, dt);
+
+    if (i % 100 == 0) { // every 0.5 s
+      const EulerAngles angles = to_euler(stateDemo.attitude);
+      cout << setw(5) << t << "  " << setw(7) << stateDemo.position_ned.x()
+           << " " << setw(7) << stateDemo.position_ned.y() << " " << setw(7)
+           << stateDemo.position_ned.z() << " | " << setw(5)
+           << stateDemo.velocity_ned.x() << " " << setw(5)
+           << stateDemo.velocity_ned.y() << " " << setw(5)
+           << stateDemo.velocity_ned.z() << " | " << setw(7)
+           << angles.roll * 180.0 / M_PI << " " << setw(7)
+           << angles.pitch * 180.0 / M_PI << " " << setw(7)
+           << angles.yaw * 180.0 / M_PI << "\n";
+    }
+  }
+
+  cout << "\nFinal position error (m): x="
+       << (pcmd.x_cmd - state.position_ned.x())
+       << " y=" << (pcmd.y_cmd - state.position_ned.y())
+       << " z=" << (pcmd.z_cmd - state.position_ned.z()) << "\n";
 
   return 0;
 }

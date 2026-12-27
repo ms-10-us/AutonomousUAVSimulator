@@ -22,6 +22,7 @@ include(cmake/CompilerWarnings.cmake)
 add_subdirectory(src/math)
 add_subdirectory(src/dynamics)
 add_subdirectory(src/control)
+add_subdirectory(src/estimation)
 
 if(SIM_BUILD_APP)
 add_subdirectory(app)

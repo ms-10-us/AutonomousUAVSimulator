@@ -7,6 +7,7 @@
 #include "../../../../dynamics/include/sim/dynamics/DynamicsState.hpp"
 #include "../../../../dynamics/include/sim/dynamics/VehicleParams.hpp"
 #include "../../../../math/include/sim/math/Pid.hpp"
+#include "AttitudeCommand.hpp"
 
 using namespace std;
 using namespace sim::dynamics;
@@ -14,18 +15,6 @@ using namespace sim::math;
 using namespace Eigen;
 
 namespace sim::control {
-
-struct AttitudeCommand {
-  double roll_cmd = 0.0;
-  double pitch_cmd = 0.0;
-  double yaw_cmd = 0.0;
-
-  double roll_rate_cmd = 0.0;
-  double pitch_rate_cmd = 0.0;
-  double yaw_rate_cmd = 0.0;
-
-  double total_thrust = 0.0;
-};
 
 struct AttitudeOutput {
   ActuatorCommands commands;

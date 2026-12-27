@@ -21,8 +21,22 @@ AttitudeController::AttitudeController(const VehicleParams &params)
 AttitudeOutput AttitudeController::update(const AttitudeCommand &cmd,
                                           const DynamicsState &state,
                                           double dt) {
+  const double w = state.attitude.w();
+  const double x = state.attitude.x();
+  const double y = state.attitude.y();
+  const double z = state.attitude.z();
 
-  const EulerAngles angles = state.attitude.to_euler();
+  EulerAngles angles{};
+  const double sinr_cosp = 2.0 * (w * x + y * z);
+  const double cosr_cosp = 1.0 - 2.0 * (x * x + y * y);
+  angles.roll = std::atan2(sinr_cosp, cosr_cosp);
+
+  const double sinp_cosp = 2.0 * (w * y - z * x);
+  angles.pitch = std::asin(std::clamp(sinp_cosp, -1.0, 1.0));
+
+  const double siny_cosp = 2.0 * (w * z + x * y);
+  const double cosy_cosp = 1.0 - 2.0 * (y * y + z * z);
+  angles.yaw = std::atan2(siny_cosp, cosy_cosp);
 
   const double roll_err = wrap_to_pi(cmd.roll_cmd - angles.roll);
   const double pitch_err = wrap_to_pi(cmd.pitch_cmd - angles.pitch);

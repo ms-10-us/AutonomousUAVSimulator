@@ -1,5 +1,6 @@
 add_library(sim_control STATIC
     src/AttitudeController.cpp
+    src/PositionController.cpp
 )
 add_library(sim::control ALIAS sim_control)
 

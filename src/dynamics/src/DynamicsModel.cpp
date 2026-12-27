@@ -78,7 +78,7 @@ DynamicsState unpack(const StateVec &x) {
   DynamicsState s;
   s.position_ned = x.segment<3>(0);
   s.velocity_ned = x.segment<3>(3);
-  s.attitude = sim::math::Quaternion(x(6), x(7), x(8), x(9));
+  s.attitude = Quaterniond(x(6), x(7), x(8), x(9));
   s.attitude.normalize();
   s.omega_body = x.segment<3>(10);
   return s;
