@@ -105,7 +105,7 @@ void DataLogger::gnuplot_script(const string &script_path,
 
     string filename = name + ".csv";
     for (auto &c : filename) {
-      if (c = ' ' || c == '/' || c == '\\') {
+      if (c == ' ' || c == '/' || c == '\\') {
         c = '_';
       }
     }

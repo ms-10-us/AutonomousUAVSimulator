@@ -25,6 +25,8 @@ add_subdirectory(src/control)
 add_subdirectory(src/estimation)
 add_subdirectory(src/navigation)
 add_subdirectory(src/plotting)  
+add_subdirectory(src/visualization)
+add_subdirectory(third_party/matplotlib-cpp)
 
 if(SIM_BUILD_APP)
 add_subdirectory(app)
